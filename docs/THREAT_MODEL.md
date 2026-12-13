@@ -22,6 +22,14 @@
 - Minimize stored metadata and protect local key material.
 - Make relay participation explicit and revocable.
 
+## Implemented cryptographic primitive
+- Device identity uses libsodium Ed25519 key generation, detached signatures, and signature verification.
+- Public-key fingerprint is a BLAKE2b-256 digest, formatted as grouped hexadecimal for human comparison.
+- Secret key memory is wiped when the in-memory identity object is destroyed or moved.
+- Unit tests cover signature success, tampering rejection, and fingerprint behavior.
+
+These primitives do not yet constitute authenticated peer pairing. No network handshake, trusted-peer store, ephemeral key agreement, transcript binding, session encryption, replay window, key persistence, or revocation is implemented. The identity key currently exists only in process memory.
+
 ## Required controls
 - Use maintained cryptographic libraries and protocol implementations; no custom cryptographic primitives.
 - Verify identity fingerprints during pairing or provide a clear out-of-band verification flow.
