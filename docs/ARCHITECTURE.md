@@ -21,30 +21,39 @@ NEXORA RELAY OS provides local-first voice, messaging, and later video communica
 
 ## 4. Initial implementation choices
 - Native core: C++20 + CMake, host-buildable and testable without Android.
-- Android: Kotlin, Jetpack Compose, JNI, Room, Android Keystore, foreground call service.
-- Desktop relay: C++20 service initially; platform-specific service wrappers for Windows and systemd on Linux.
+- Android target: Kotlin, Jetpack Compose, JNI, Room, Android Keystore, foreground call service.
+- Desktop relay target: C++20 service initially; platform-specific service wrappers for Windows and systemd on Linux.
 - LAN discovery: mDNS implementation selected after dependency/license review.
 - Voice codec: Opus.
-- Cryptography: established, maintained libraries; Ed25519 identity signatures, X25519 key agreement, HKDF, and an AEAD such as ChaCha20-Poly1305. Prefer a maintained Noise implementation for session handshakes.
-- Persistence: SQLite/Room for local state; relay does not persist plaintext content.
+- Cryptography: established, maintained libraries; prefer a maintained Noise implementation and standard AEAD/key derivation. No custom cryptographic primitives.
+- Persistence target: SQLite/Room for local state; relay does not persist plaintext content.
 
-These are design targets, not claims that code already exists.
+These are design targets unless explicitly listed as implemented below.
 
-## 5. Network behavior
+## 5. Implemented native slice
+- C++20 frame encoder/decoder with protocol version, frame type, sequence, exact payload-length validation, and a 64 KiB maximum payload.
+- Runtime capability data model.
+- Transport lifecycle interface.
+- Bounded in-process loopback transport that serializes and validates frames, supports open/close/send/receive, and clears its queue on close.
+- Unit tests for framing, capability flags, lifecycle, queue overflow, and round-trip delivery.
+
+The loopback adapter is a deterministic test tool. It does not open sockets or connect separate processes/devices. The frame codec is not encryption or authentication.
+
+## 6. Network behavior
 - Direct route is preferred when authenticated and healthy.
 - Relay fallback is allowed only after peer consent and relay authentication.
 - Multi-hop is a later capability and must use bounded hop count, route expiry, loop prevention, and per-node quotas.
 - A local relay cannot bridge geographically separated networks without an actual physical/network path.
-- QUIC is suitable for reliable streams and some datagram use cases, but real-time media transport must be measured; do not assume QUIC is always lower latency than UDP.
+- QUIC may suit reliable streams and some datagram use cases, but real-time media transport must be measured.
 - BLE and LoRa carry discovery/control/emergency text only, not normal real-time voice/video.
 
-## 6. Platform constraints
+## 7. Platform constraints
 Android radio and background execution behavior varies by API level and device vendor. Wi-Fi Aware, Wi-Fi Direct, BLE scanning, multicast, and background services require capability and permission checks. 5G sidelink/PC5 is not a normal third-party Android API and requires compatible modem, firmware, carrier/regulatory support, and authorized vendor interfaces.
 
-## 7. Initial vertical slice
-1. Build native core on Windows/Linux.
-2. Add deterministic unit tests for peer identity, framing, and transport lifecycle.
-3. Add a loopback transport test.
-4. Add LAN discovery and authenticated direct data channel.
-5. Add Opus voice only after the encrypted data path is stable.
-6. Add relay forwarding after direct calls pass acceptance tests.
+## 8. Next vertical slice
+1. Add real socket transport with bounded reads/writes and explicit timeouts.
+2. Select maintained crypto and discovery dependencies after license/security review.
+3. Add authenticated peer identity, replay protection, and two-process integration tests.
+4. Add Android JNI/Gradle project and permission-aware platform adapters.
+5. Add Opus voice only after the encrypted data path passes acceptance tests.
+6. Add relay forwarding after direct connections pass acceptance tests.
