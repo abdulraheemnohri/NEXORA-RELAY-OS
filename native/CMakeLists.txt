@@ -6,11 +6,16 @@ option(NEXORA_BUILD_TESTS "Build native core tests" ON)
 add_library(nexora_core
     src/core.cpp
     src/transport.cpp
+    src/tcp_transport.cpp
 )
 add_library(Nexora::Core ALIAS nexora_core)
 target_include_directories(nexora_core PUBLIC include)
 target_compile_features(nexora_core PUBLIC cxx_std_20)
 set_target_properties(nexora_core PROPERTIES CXX_EXTENSIONS OFF)
+
+if(WIN32)
+    target_link_libraries(nexora_core PRIVATE ws2_32)
+endif()
 
 if(MSVC)
     target_compile_options(nexora_core PRIVATE /W4 /permissive-)
@@ -29,4 +34,9 @@ if(NEXORA_BUILD_TESTS)
     target_link_libraries(nexora_transport_tests PRIVATE Nexora::Core)
     target_compile_features(nexora_transport_tests PRIVATE cxx_std_20)
     add_test(NAME nexora_transport_tests COMMAND nexora_transport_tests)
+
+    add_executable(nexora_tcp_transport_tests tests/tcp_transport_tests.cpp)
+    target_link_libraries(nexora_tcp_transport_tests PRIVATE Nexora::Core)
+    target_compile_features(nexora_tcp_transport_tests PRIVATE cxx_std_20)
+    add_test(NAME nexora_tcp_transport_tests COMMAND nexora_tcp_transport_tests)
 endif()
