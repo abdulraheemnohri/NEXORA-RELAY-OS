@@ -24,6 +24,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          # Fetch the event ref (branch/PR ref), not the raw event SHA.
+          # This also works when the GitHub API exposes a commit SHA before
+          # the Git smart-HTTP endpoint advertises it as a fetchable object.
+          ref: ${{ github.ref }}
       - name: Configure
         run: cmake -S native -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build
