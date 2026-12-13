@@ -1,0 +1,64 @@
+# Roadmap
+
+## M0 — Repository and architecture foundation
+- [x] Inspect repository baseline and license.
+- [x] Create an isolated feature branch.
+- [x] Document system boundaries and threat model.
+- [ ] Add CI baseline.
+
+## M1 — Native core foundation
+- [ ] C++20 core library and CMake build.
+- [ ] Typed result/error model and structured logging.
+- [ ] Device capability model.
+- [ ] Transport interface and fake transport for deterministic tests.
+- [ ] Unit tests and sanitizer configuration.
+- [ ] JNI boundary design and Android Gradle skeleton.
+
+## M2 — Local discovery and direct data channel
+- [ ] LAN discovery with mDNS.
+- [ ] Authenticated peer handshake.
+- [ ] Direct encrypted data channel.
+- [ ] Connection lifecycle and timeout handling.
+- [ ] Android permission and foreground-service handling.
+
+## M3 — Direct voice
+- [ ] Integrate a maintained Opus implementation.
+- [ ] Audio capture/playback abstraction.
+- [ ] Jitter buffer, packet-loss concealment, echo-control integration.
+- [ ] Two-device LAN voice acceptance test.
+
+## M4 — Local relay
+- [ ] Windows and Linux relay service.
+- [ ] Authenticated relay registration.
+- [ ] Opaque encrypted packet forwarding.
+- [ ] Peer/route limits, quotas, and abuse controls.
+- [ ] Relay-assisted voice acceptance test.
+
+## M5 — Offline messaging
+- [ ] Encrypted local message store.
+- [ ] Idempotent store-and-forward queue.
+- [ ] Delivery receipts and expiration.
+- [ ] Contact verification and key rotation.
+
+## M6 — Video and conferences
+- [ ] Camera pipeline and hardware codec capability detection.
+- [ ] Adaptive video profile.
+- [ ] Group call topology and bandwidth controls.
+- [ ] Screen sharing only with explicit OS consent.
+
+## M7 — Additional transports and resilient routing
+- [ ] Wi-Fi Direct adapter.
+- [ ] Wi-Fi Aware adapter where supported.
+- [ ] BLE discovery/signaling adapter.
+- [ ] Optional LoRa emergency-text adapter.
+- [ ] Optional cellular sidelink adapter only through authorized vendor/hardware interfaces.
+- [ ] Multi-hop routing with loop prevention and bounded hop count.
+
+## M8 — Hardening and release
+- [ ] Security review and fuzzing.
+- [ ] Battery, latency, bandwidth, and load benchmarks.
+- [ ] Android, Windows, and Linux packaging.
+- [ ] SBOM, dependency notices, reproducible build notes.
+- [ ] Signed release artifacts and upgrade/rollback procedure.
+
+A milestone is not complete merely because its documentation exists. Each item requires implementation and test evidence.
