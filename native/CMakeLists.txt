@@ -5,6 +5,7 @@ option(NEXORA_BUILD_TESTS "Build native core tests" ON)
 
 add_library(nexora_core
     src/core.cpp
+    src/transport.cpp
 )
 add_library(Nexora::Core ALIAS nexora_core)
 target_include_directories(nexora_core PUBLIC include)
@@ -23,4 +24,9 @@ if(NEXORA_BUILD_TESTS)
     target_link_libraries(nexora_core_tests PRIVATE Nexora::Core)
     target_compile_features(nexora_core_tests PRIVATE cxx_std_20)
     add_test(NAME nexora_core_tests COMMAND nexora_core_tests)
+
+    add_executable(nexora_transport_tests tests/transport_tests.cpp)
+    target_link_libraries(nexora_transport_tests PRIVATE Nexora::Core)
+    target_compile_features(nexora_transport_tests PRIVATE cxx_std_20)
+    add_test(NAME nexora_transport_tests COMMAND nexora_transport_tests)
 endif()
