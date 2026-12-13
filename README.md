@@ -3,11 +3,38 @@
 A free, offline-first decentralized communication network for voice, video, messaging, and device-to-device connectivity.
 
 ## Project principles
-- Direct encrypted peer-to-peer communication first; authenticated relay fallback.
-- No mandatory internet, cloud account, phone number, paid API, or Docker.
-- Relays forward opaque encrypted traffic and must not access message or media plaintext.
+- Direct peer-to-peer first, with authenticated relay fallback planned.
+- No mandatory internet account, phone number, paid API, hosted backend, or Docker.
+- Relays must forward opaque encrypted traffic only after end-to-end security is implemented.
 - Detect hardware and OS capabilities at runtime; never simulate unsupported radios.
-- Buildable native core, Android client, and desktop relay as separate components.
+- Android client, native core, and desktop relay are separate components.
+
+## Current native implementation
+- C++20 frame codec with strict protocol, type, sequence, length, and 64 KiB payload validation.
+- Runtime transport capability model.
+- Bounded in-process loopback transport for deterministic tests.
+- Cross-platform TCP stream adapter for Windows and POSIX hosts: listen, accept, connect, framed send/receive, and timeout handling.
+- CMake test targets for frame codec, loopback lifecycle, and localhost TCP integration.
+
+**Security warning:** the TCP adapter is not encrypted or authenticated. Do not use it for private communications yet. No peer identity, secure key exchange, replay protection, NAT traversal, voice, or relay forwarding is implemented.
+
+## Build native core
+
+Requirements: CMake 3.25+, C++20 compiler, and Git.
+
+```sh
+cmake -S native -B build -DCMAKE_BUILD_TYPE=Debug
+cmake --build build --parallel
+ctest --test-dir build --output-on-failure
+```
+
+Windows with Visual Studio:
+
+```powershell
+cmake -S native -B build -A x64
+cmake --build build --config Debug --parallel
+ctest --test-dir build -C Debug --output-on-failure
+```
 
 ## Repository map
 - [Project status](PROJECT_STATUS.md)
@@ -18,19 +45,11 @@ A free, offline-first decentralized communication network for voice, video, mess
 - [Testing strategy](docs/TESTING.md)
 - [Native C++20 core](native/)
 
-## Current implementation
-The initial C++20 core includes a bounded binary frame codec, protocol version/type validation, a capability model, and host unit tests. It is framing infrastructure only: **it does not yet provide encryption, authentication, sockets, voice, or relay forwarding**.
+## Platform status
+Android app/JNI, Windows/Linux relay service, LAN discovery, end-to-end encryption, Opus voice, offline messaging, and video are not implemented yet. No APK or installer is available.
 
-Build the native core:
-
-```sh
-cmake -S native -B build -DCMAKE_BUILD_TYPE=Debug
-cmake --build build --parallel
-ctest --test-dir build --output-on-failure
-```
-
-## Status
-Work is being developed on `feat/relay-foundation`. The default `main` branch has not been changed. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for verified implementation and test status.
+## Development branch
+Work is isolated on `feat/relay-foundation`; `main` remains unchanged. See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current verification state.
 
 ## License
 Apache License 2.0. See [LICENSE](LICENSE).
