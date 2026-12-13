@@ -1,7 +1,7 @@
 # Project Status
 
 **Project:** NEXORA RELAY OS  
-**Current milestone:** M1 — native core foundation (initial slice implemented)  
+**Current milestone:** M1 — native core and transport test foundation  
 **Working branch:** `feat/relay-foundation`
 
 ## Verified repository baseline
@@ -14,25 +14,31 @@
 - Architecture, roadmap, build plan, test strategy, and threat model.
 - C++20 native core CMake project.
 - Bounded binary frame encoder/decoder with protocol version, type, sequence, length validation, and 64 KiB payload limit.
-- Runtime transport capability model (capabilities are data, not assumed hardware support).
-- Native unit tests.
+- Runtime transport capability model.
+- Transport lifecycle interface: open, close, send, receive, state.
+- Deterministic in-process loopback transport with bounded queue, frame validation, idempotent open, and queue cleanup on close.
+- Native unit tests for frame codec, capability detection, transport lifecycle, queue overflow, and round-trip delivery.
 - Windows + Ubuntu GitHub Actions workflow.
 
-## Verification
-- Local host build: **passed** with GNU C++ 14.2.0 and CMake.
-- CTest: **1/1 test passed**.
-- GitHub Actions: no workflow run was returned for the latest branch commit at inspection time; CI is therefore **not yet remotely verified**.
-- Android build, radio discovery, encryption handshake, voice, relay, messaging, and video are **not implemented yet**.
+## Verification status
+- Earlier locally reconstructed native core test: passed with GNU C++ 14.2.0 and CMake (1/1).
+- New transport implementation and its expanded CMake test suite have been committed to this branch.
+- The exact current branch checkout and GitHub Actions result still require execution/verification; do not treat the earlier local test as proof of this new transport slice.
+- Android build, real LAN sockets, radio discovery, encryption handshake, voice, relay forwarding, messaging UI, and video are not implemented.
 
-## Current limitations
-- Frame codec is framing only. It does not encrypt, authenticate, or provide a network socket.
-- No direct transport adapter exists yet.
-- No key generation/session protocol exists yet.
-- No Android Gradle project or desktop service exists yet.
-- No APK, Windows installer, or Linux package exists yet.
+## Important limitations
+- Loopback is an in-process test transport only; it does not communicate between processes or devices.
+- Frame encoding is framing only; it does not encrypt or authenticate.
+- No cryptographic identity, key exchange, replay protection, or secure session exists yet.
+- No Android Gradle project, desktop relay service, APK, installer, or release package exists yet.
 
-## Next milestone
-M1 completion: add native transport lifecycle interfaces and deterministic loopback tests, add CI verification, then create the Android/JNI project skeleton. M2 begins only after the native core and build pipeline are stable.
+## Next engineering sequence
+1. Build and run the exact native branch in CI.
+2. Add a real socket transport with explicit bind/connect timeouts and bounded I/O.
+3. Select and integrate maintained cryptographic primitives and an authenticated session protocol; no custom cryptography.
+4. Add authenticated peer identity and replay protection.
+5. Add LAN discovery and Android/JNI integration after dependency and platform review.
+6. Add Opus audio pipeline and relay fallback only after secure transport tests pass.
 
 ## Engineering constraints
 - Direct peer-to-peer first; authenticated relay fallback.
