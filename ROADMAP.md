@@ -4,21 +4,22 @@
 - [x] Inspect repository baseline and license.
 - [x] Create an isolated feature branch.
 - [x] Document system boundaries and threat model.
-- [ ] Add CI baseline.
+- [x] Add CI workflow baseline (remote run still needs confirmation).
 
 ## M1 — Native core foundation
-- [ ] C++20 core library and CMake build.
-- [ ] Typed result/error model and structured logging.
-- [ ] Device capability model.
-- [ ] Transport interface and fake transport for deterministic tests.
-- [ ] Unit tests and sanitizer configuration.
+- [x] C++20 core library and CMake build.
+- [ ] Typed result/error model and structured logging (typed status exists; structured logging pending).
+- [x] Device capability model.
+- [x] Transport interface and deterministic loopback transport.
+- [x] Unit tests for frame codec, capability flags, transport lifecycle, queue overflow, and delivery.
+- [ ] Sanitizer configuration.
 - [ ] JNI boundary design and Android Gradle skeleton.
 
 ## M2 — Local discovery and direct data channel
+- [ ] Real TCP/UDP socket transport with bounded I/O and timeouts.
 - [ ] LAN discovery with mDNS.
-- [ ] Authenticated peer handshake.
-- [ ] Direct encrypted data channel.
-- [ ] Connection lifecycle and timeout handling.
+- [ ] Authenticated peer handshake using maintained cryptographic implementation.
+- [ ] Direct encrypted data channel and replay protection.
 - [ ] Android permission and foreground-service handling.
 
 ## M3 — Direct voice
