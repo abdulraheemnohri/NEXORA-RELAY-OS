@@ -4,23 +4,30 @@
 - [x] Inspect repository baseline and license.
 - [x] Create an isolated feature branch.
 - [x] Document system boundaries and threat model.
-- [x] Add CI workflow baseline (remote run still needs confirmation).
+- [x] Add cross-platform CI baseline.
 
 ## M1 — Native core foundation
 - [x] C++20 core library and CMake build.
-- [ ] Typed result/error model and structured logging (typed status exists; structured logging pending).
+- [x] Typed result/error model.
+- [ ] Structured logging with secret redaction.
 - [x] Device capability model.
 - [x] Transport interface and deterministic loopback transport.
 - [x] Unit tests for frame codec, capability flags, transport lifecycle, queue overflow, and delivery.
-- [ ] Sanitizer configuration.
+- [ ] Sanitizer and fuzz-test configuration.
 - [ ] JNI boundary design and Android Gradle skeleton.
 
-## M2 — Local discovery and direct data channel
-- [x] TCP stream transport with bounded frame allocation and connect/accept/send/receive timeouts (host adapter).
+## M2 — Identity, discovery and secure direct channel
+- [x] TCP stream transport with bounded frame allocation and explicit timeouts.
+- [x] libsodium dependency integration for Windows and Ubuntu CI (new run must pass).
+- [x] Ed25519 identity generation, signing, verification, and BLAKE2b-256 fingerprint.
+- [ ] OS-protected identity persistence and key rotation.
+- [ ] QR/manual fingerprint verification and trusted-peer store.
 - [ ] LAN discovery with mDNS.
-- [ ] Authenticated peer handshake using maintained cryptographic implementation.
-- [ ] Direct encrypted data channel and replay protection.
+- [ ] Authenticated ephemeral key agreement with transcript binding and forward secrecy.
+- [ ] Directional session-key derivation and AEAD channel.
+- [ ] Replay protection and rekeying.
 - [ ] Android permission and foreground-service handling.
+- [ ] Two-process/two-device LAN security acceptance tests.
 
 ## M3 — Direct voice
 - [ ] Integrate a maintained Opus implementation.
