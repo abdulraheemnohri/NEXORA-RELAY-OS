@@ -16,7 +16,7 @@
 - [ ] JNI boundary design and Android Gradle skeleton.
 
 ## M2 — Local discovery and direct data channel
-- [ ] Real TCP/UDP socket transport with bounded I/O and timeouts.
+- [x] TCP stream transport with bounded frame allocation and connect/accept/send/receive timeouts (host adapter).
 - [ ] LAN discovery with mDNS.
 - [ ] Authenticated peer handshake using maintained cryptographic implementation.
 - [ ] Direct encrypted data channel and replay protection.
