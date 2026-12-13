@@ -3,6 +3,7 @@
 #include <cstdlib>
 #include <iostream>
 #include <thread>
+#include <atomic>
 
 namespace {
 int failures = 0;
@@ -24,6 +25,7 @@ void test_tcp_localhost_round_trip() {
     const auto connected = client.connect("127.0.0.1", port, 3000);
     check(connected.ok(), "connect localhost client");
     accept_thread.join();
+    check(accepted.load(), "server accepts client");
     check(client.connected() && server.connected(), "both TCP endpoints connected");
 
     nexora::Frame frame{};
