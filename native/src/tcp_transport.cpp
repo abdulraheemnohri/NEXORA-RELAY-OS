@@ -1,6 +1,8 @@
 #include "nexora/tcp_transport.hpp"
 
 #include <array>
+#include <cerrno>
+#include <climits>
 #include <chrono>
 #include <cstring>
 #include <limits>
@@ -264,7 +266,7 @@ ReceiveResult TcpTransport::receive(std::uint32_t timeout_ms) {
         return {Status::failure(ErrorCode::transport_unavailable, "No connected TCP peer"), {}, false};
     std::array<std::byte, kFrameHeaderSize> header{};
     auto status = receive_exact(native(peer_), header.data(), header.size(), timeout_ms);
-    if (!status.ok()) { if (status.code != ErrorCode::timeout) (void)close(); return {status, {}, false}; }
+    if (!status.ok()) { (void)close(); return {status, {}, false}; }
     const auto payload_size = read_payload_size(header);
     if (payload_size > kMaxPayloadSize) {
         (void)close();
