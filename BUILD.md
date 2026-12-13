@@ -15,7 +15,7 @@ cmake --build build --parallel
 ctest --test-dir build --output-on-failure
 ```
 
-The native library currently contains the bounded frame codec, capability model, transport interface, and in-process loopback transport. The test suite covers framing, capability flags, transport lifecycle, round-trip delivery, and queue limits.
+The native library currently contains the bounded frame codec, capability model, in-process loopback transport, and cross-platform TCP stream adapter. The TCP adapter is raw transport only and is not encrypted or authenticated. The test suite covers framing, capability flags, transport lifecycle, round-trip delivery, and queue limits.
 
 ## Windows (Visual Studio generator)
 ```powershell
