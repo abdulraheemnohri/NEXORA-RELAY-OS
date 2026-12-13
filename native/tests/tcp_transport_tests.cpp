@@ -8,7 +8,7 @@
 namespace {
 int failures = 0;
 void check(bool condition, const char* message) {
-    if (!condition) { std::cerr << "FAIL: " << message << '\\n'; ++failures; }
+    if (!condition) { std::cerr << "FAIL: " << message << '\n'; ++failures; }
 }
 
 void test_tcp_localhost_round_trip() {
@@ -22,7 +22,7 @@ void test_tcp_localhost_round_trip() {
     std::thread accept_thread([&server, &accepted] {
         const auto status = server.accept(3000);
         accepted.store(status.ok());
-        if (!status.ok()) std::cerr << "accept failed: " << status.message << '\\n';
+        if (!status.ok()) std::cerr << "accept failed: " << status.message << '\n';
     });
     const auto connected = client.connect("127.0.0.1", port, 3000);
     check(connected.ok(), "connect localhost client");
@@ -54,9 +54,9 @@ int main() {
     test_tcp_localhost_round_trip();
     test_accept_timeout();
     if (failures != 0) {
-        std::cerr << failures << " test(s) failed\\n";
+        std::cerr << failures << " test(s) failed\n";
         return EXIT_FAILURE;
     }
-    std::cout << "All NEXORA TCP transport tests passed\\n";
+    std::cout << "All NEXORA TCP transport tests passed\n";
     return EXIT_SUCCESS;
 }
