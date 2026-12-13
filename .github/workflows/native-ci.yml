@@ -22,15 +22,27 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          # Fetch the event ref (branch/PR ref), not the raw event SHA.
-          # This also works when the GitHub API exposes a commit SHA before
-          # the Git smart-HTTP endpoint advertises it as a fetchable object.
-          ref: ${{ github.ref }}
+      # GitHub's archive API avoids Git object-format negotiation. This
+      # supports repositories whose object format differs from runner git.
+      - name: Download source archive
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          SOURCE_REF: ${{ github.sha }}
+        run: |
+          $headers = @{
+            Authorization = "Bearer $env:GH_TOKEN"
+            Accept = "application/vnd.github+json"
+            "X-GitHub-Api-Version" = "2022-11-28"
+          }
+          $uri = "https://api.github.com/repos/$env:REPOSITORY/tarball/$env:SOURCE_REF"
+          Invoke-WebRequest -Uri $uri -Headers $headers -OutFile source.tar.gz
+          New-Item -ItemType Directory -Force -Path source | Out-Null
+          tar -xzf source.tar.gz --strip-components=1 -C source
+          if ($LASTEXITCODE -ne 0) { throw "Source archive extraction failed" }
       - name: Configure
-        run: cmake -S native -B build -DCMAKE_BUILD_TYPE=Debug
+        run: cmake -S source/native -B build -DCMAKE_BUILD_TYPE=Debug
       - name: Build
         run: cmake --build build --config Debug --parallel
       - name: Test
