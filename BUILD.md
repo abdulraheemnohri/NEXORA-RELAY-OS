@@ -22,7 +22,7 @@ Build and run tests from the repository root:
 Install Visual Studio 2022 C++ tools, CMake, and vcpkg. Set VCPKG_ROOT to the vcpkg installation directory, then run:
 
     vcpkg install libsodium:x64-windows
-    cmake -S native -B build -A x64 -DCMAKE_TOOLCHAIN_FILE="%VCPKG_ROOT%/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+    cmake -S native -B build -A x64 -DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake -DVCPKG_TARGET_TRIPLET=x64-windows
     cmake --build build --config Debug --parallel
     ctest --test-dir build -C Debug --output-on-failure
 
