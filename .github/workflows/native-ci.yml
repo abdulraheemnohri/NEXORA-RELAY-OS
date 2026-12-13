@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: native-ci-${{ github.workflow }}-${{ github.ref }}
+  group: native-ci-\${{ github.workflow }}-\${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -20,16 +20,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: \${{ matrix.os }}
     steps:
-      # GitHub's archive API avoids Git object-format negotiation. This
-      # supports repositories whose object format differs from runner git.
       - name: Download source archive
         shell: pwsh
         env:
-          GH_TOKEN: ${{ github.token }}
-          REPOSITORY: ${{ github.repository }}
-          SOURCE_REF: ${{ github.sha }}
+          GH_TOKEN: \${{ github.token }}
+          REPOSITORY: \${{ github.repository }}
+          SOURCE_REF: \${{ github.sha }}
         run: |
           $headers = @{
             Authorization = "Bearer $env:GH_TOKEN"
@@ -41,9 +39,31 @@ jobs:
           New-Item -ItemType Directory -Force -Path source | Out-Null
           tar -xzf source.tar.gz --strip-components=1 -C source
           if ($LASTEXITCODE -ne 0) { throw "Source archive extraction failed" }
-      - name: Configure
+
+      - name: Install libsodium (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake pkg-config libsodium-dev
+
+      - name: Install libsodium (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT/vcpkg.exe" install libsodium:x64-windows
+          if ($LASTEXITCODE -ne 0) { throw "vcpkg libsodium installation failed" }
+
+      - name: Configure (Ubuntu)
+        if: runner.os == 'Linux'
         run: cmake -S source/native -B build -DCMAKE_BUILD_TYPE=Debug
+
+      - name: Configure (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: cmake -S source/native -B build -DCMAKE_BUILD_TYPE=Debug -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_INSTALLATION_ROOT/scripts/buildsystems/vcpkg.cmake" -DVCPKG_TARGET_TRIPLET=x64-windows
+
       - name: Build
         run: cmake --build build --config Debug --parallel
+
       - name: Test
         run: ctest --test-dir build -C Debug --output-on-failure
