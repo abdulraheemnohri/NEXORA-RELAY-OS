@@ -25,7 +25,7 @@ NEXORA RELAY OS provides local-first voice, messaging, and later video communica
 - Desktop relay target: C++20 service initially; platform-specific service wrappers for Windows and systemd on Linux.
 - LAN discovery: mDNS implementation selected after dependency/license review.
 - Voice codec: Opus.
-- Cryptography: established, maintained libraries; prefer a maintained Noise implementation and standard AEAD/key derivation. No custom cryptographic primitives.
+- Cryptography: libsodium for established primitives. Ed25519 identity signatures and BLAKE2b-256 public-key fingerprints are implemented. The authenticated handshake, ephemeral key agreement, transcript binding, AEAD session and replay protection remain pending. No custom cryptographic primitives.
 - Persistence target: SQLite/Room for local state; relay does not persist plaintext content.
 
 These are design targets unless explicitly listed as implemented below.
@@ -35,9 +35,10 @@ These are design targets unless explicitly listed as implemented below.
 - Runtime capability data model.
 - Transport lifecycle interface.
 - Bounded in-process loopback transport that serializes and validates frames, supports open/close/send/receive, and clears its queue on close.
-- Unit tests for framing, capability flags, lifecycle, queue overflow, and round-trip delivery.
+- Cross-platform TCP stream adapter with bounded frame reads/writes and explicit timeouts.
+- libsodium-backed Ed25519 identity generation, detached signing, verification, and BLAKE2b-256 public-key fingerprinting. Secret-key memory is wiped when the identity object is destroyed or moved.
 
-The loopback adapter is a deterministic test tool. It does not open sockets or connect separate processes/devices. The frame codec is not encryption or authentication.
+The loopback adapter is a deterministic test tool. It does not open sockets or connect separate processes/devices. The frame codec and raw TCP adapter are not encryption or authentication. Identity signatures are cryptographic primitives, not a complete peer-authentication protocol.
 
 ## 6. Network behavior
 - Direct route is preferred when authenticated and healthy.
@@ -51,9 +52,9 @@ The loopback adapter is a deterministic test tool. It does not open sockets or c
 Android radio and background execution behavior varies by API level and device vendor. Wi-Fi Aware, Wi-Fi Direct, BLE scanning, multicast, and background services require capability and permission checks. 5G sidelink/PC5 is not a normal third-party Android API and requires compatible modem, firmware, carrier/regulatory support, and authorized vendor interfaces.
 
 ## 8. Next vertical slice
-1. Add real socket transport with bounded reads/writes and explicit timeouts.
-2. Select maintained crypto and discovery dependencies after license/security review.
-3. Add authenticated peer identity, replay protection, and two-process integration tests.
-4. Add Android JNI/Gradle project and permission-aware platform adapters.
+1. Complete a reviewed authenticated ephemeral handshake with transcript binding and explicit fingerprint confirmation.
+2. Derive directional session keys and implement authenticated encryption, replay protection, and key erasure.
+3. Add OS-protected identity persistence, pairing/revocation, and two-process LAN tests.
+4. Add mDNS discovery and Android JNI/Gradle project with permission-aware platform adapters.
 5. Add Opus voice only after the encrypted data path passes acceptance tests.
 6. Add relay forwarding after direct connections pass acceptance tests.
