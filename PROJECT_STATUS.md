@@ -1,38 +1,41 @@
 # Project Status
 
-**Project:** NEXORA RELAY OS  
-**Current milestone:** M2 — TCP transport foundation (LAN discovery and security pending)  
-**Working branch:** `feat/relay-foundation`
+**Project:** NEXORA RELAY OS
+**Current milestone:** M2 — native identity primitive implemented; authenticated pairing and secure sessions pending
+**Working branch:** feat/relay-foundation
 
 ## Implemented on this branch
 - C++20 native core and bounded frame codec (18-byte header, version/type/sequence/length checks, 64 KiB maximum payload).
 - Runtime transport capability model.
 - Transport lifecycle interface and deterministic bounded loopback transport.
-- Cross-platform TCP stream adapter for Windows and POSIX hosts: bind/listen, accept with timeout, connect with timeout, framed send/receive with bounded frame allocation, and socket close.
-- TCP localhost integration test plus core and loopback tests.
-- Windows and Ubuntu GitHub Actions workflow.
-- Architecture, threat model, build instructions, and milestone roadmap.
+- Cross-platform TCP stream adapter for Windows and POSIX hosts with bounded frame allocation and timeouts.
+- libsodium-backed Ed25519 device identity generation, detached signing, signature verification, and BLAKE2b-256 public-key fingerprints.
+- Identity secret-key memory wiping on object destruction and move.
+- Core, loopback, TCP localhost, and identity unit-test targets.
+- Cross-platform GitHub Actions workflow for Windows and Ubuntu with libsodium dependency provisioning.
 
 ## Verification
-- Earlier reconstructed local native core test passed (1/1), before TCP was added.
-- The current TCP implementation and three-suite CMake test configuration have been committed.
-- Current branch CI result has not yet been confirmed. Do not treat this slice as remotely verified until the latest workflow run completes successfully on both Windows and Ubuntu.
+- GitHub Actions run #27 passed on both Windows and Ubuntu for the prior native TCP baseline.
+- The new libsodium identity implementation and dependency workflow are committed; the updated cross-platform CI run is pending.
+- Identity tests cover key generation, valid signature verification, altered-message rejection, altered-signature rejection, and fingerprint stability/key distinction.
 - No Android APK or real two-device acceptance result exists.
 
 ## Security and functional limitations
-- TCP is a raw transport only. It provides neither peer identity nor end-to-end encryption, authentication, replay protection, NAT traversal, or relay functionality.
-- Do not send private messages, credentials, or voice payloads over this transport until a secure authenticated session layer is implemented and reviewed.
+- The identity primitive does not itself authenticate a network peer. No remote pairing/trust workflow exists yet.
+- No authenticated ephemeral key agreement, transcript-bound handshake, session key derivation, AEAD data channel, replay window, key persistence, or revocation flow is implemented.
+- Identity secret keys are process-memory-only; Android Keystore and desktop OS-protected storage adapters are pending.
+- TCP is raw transport only. It provides neither peer identity nor end-to-end encryption, authentication, replay protection, NAT traversal, or relay functionality.
 - The TCP adapter is single-I/O-thread per instance; callers must serialize access.
 - The localhost test validates same-machine TCP framing only, not Wi-Fi connectivity across two phones.
 - mDNS discovery, Android/JNI, Opus voice, desktop relay service, offline messaging, and video remain pending.
 
 ## Next engineering sequence
-1. Confirm current Windows and Ubuntu CI results and fix any verified failures.
-2. Add maintained cryptographic library and authenticated key agreement, identity verification, replay protection, and session key lifecycle.
-3. Add mDNS LAN discovery and two-device integration tests.
-4. Add Android Kotlin/Gradle/JNI client with runtime permission and foreground-service handling.
-5. Add Opus audio only after the authenticated data channel passes security and two-device acceptance tests.
-6. Implement authenticated relay registration and opaque encrypted packet forwarding.
+1. Verify libsodium integration and identity tests on Windows and Ubuntu.
+2. Implement a reviewed authenticated ephemeral handshake with transcript binding and explicit fingerprint confirmation.
+3. Derive directional session keys and implement authenticated encryption, sequence/replay protection, and key erasure.
+4. Add OS-protected key persistence, pairing/revocation, and two-process LAN integration tests.
+5. Add mDNS discovery and Android/JNI platform integration.
+6. Add Opus voice only after secure sessions and two-device acceptance tests pass.
 
 ## Project constraints
 - Direct peer-to-peer first; authenticated relay fallback.
